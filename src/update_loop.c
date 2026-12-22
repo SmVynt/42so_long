@@ -11,7 +11,53 @@
 /* ************************************************************************** */
 
 #include "so_long.h"
+#include <errno.h>
 #include <math.h>
+#include <time.h>
+
+#define FPS_CAP 60L
+#define FRAME_INTERVAL_NS (1000000000L / FPS_CAP)
+
+static void	ft_limit_fps(t_gs *game)
+{
+	static struct timespec	next_frame;
+	static int				initialized;
+	struct timespec			now;
+	struct timespec			delay;
+
+	if (clock_gettime(CLOCK_MONOTONIC, &now) == -1)
+		ft_exit_error("FPS limiter clock failed", game);
+	if (!initialized)
+	{
+		next_frame = now;
+		initialized = 1;
+		return ;
+	}
+	next_frame.tv_nsec += FRAME_INTERVAL_NS;
+	if (next_frame.tv_nsec >= 1000000000L)
+	{
+		next_frame.tv_sec++;
+		next_frame.tv_nsec -= 1000000000L;
+	}
+	if (now.tv_sec > next_frame.tv_sec || (now.tv_sec == next_frame.tv_sec
+			&& now.tv_nsec > next_frame.tv_nsec))
+	{
+		next_frame = now;
+		return ;
+	}
+	delay.tv_sec = next_frame.tv_sec - now.tv_sec;
+	delay.tv_nsec = next_frame.tv_nsec - now.tv_nsec;
+	if (delay.tv_nsec < 0)
+	{
+		delay.tv_sec--;
+		delay.tv_nsec += 1000000000L;
+	}
+	while (nanosleep(&delay, &delay) == -1)
+	{
+		if (errno != EINTR)
+			ft_exit_error("FPS limiter sleep failed", game);
+	}
+}
 
 static double	ft_clamp_dt(t_gs *game)
 {
@@ -57,6 +103,7 @@ void	ft_update(void *param)
 	game = (t_gs *)param;
 	if (game->state == STATE_FINAL)
 		return ;
+	ft_limit_fps(game);
 	dt = ft_clamp_dt(game);
 	ft_update_state(game, dt);
 	ft_update_objs(game, dt);
