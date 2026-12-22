@@ -6,7 +6,7 @@
 #    By: psmolin <psmolin@student.42heilbronn.de    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/11 16:14:14 by psmolin           #+#    #+#              #
-#    Updated: 2025/05/27 02:40:42 by psmolin          ###   ########.fr        #
+#    Updated: 2026/04/14 13:58:30 by psmolin          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -46,7 +46,8 @@ OBJS = $(SRCS:.c=.o)
 #
 MLX_FOLDER = mlx/
 MLX_LIB = $(MLX_FOLDER)libmlx.a
-MLX_FLAGS = -Lmlx -lmlx -framework openGL -framework AppKit
+# MLX_FLAGS = -Lmlx -lmlx -framework openGL -framework AppKit
+MLX_FLAGS = -Lmlx -lmlx -lXext -lX11
 #
 GNL_FOLDER = lbs/gnl/
 GNL_LIB = $(GNL_FOLDER)libgnl.a

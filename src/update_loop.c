@@ -6,11 +6,43 @@
 /*   By: psmolin <psmolin@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/09 00:45:54 by psmolin           #+#    #+#             */
-/*   Updated: 2025/05/23 04:00:49 by psmolin          ###   ########.fr       */
+/*   Updated: 2026/12/22 13:32:17 by psmolin          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "so_long.h"
+#include <errno.h>
+#include <time.h>
+
+#define TARGET_FPS 30
+#define FRAME_INTERVAL_NS (1000000000L / TARGET_FPS)
+
+static void	ft_limit_fps(struct timespec frame_start)
+{
+	struct timespec	now;
+	struct timespec	remaining;
+	long			elapsed_ns;
+
+	if (clock_gettime(CLOCK_MONOTONIC, &now) == -1)
+	{
+		perror("clock_gettime");
+		return ;
+	}
+	elapsed_ns = (now.tv_sec - frame_start.tv_sec) * 1000000000L
+		+ now.tv_nsec - frame_start.tv_nsec;
+	if (elapsed_ns >= FRAME_INTERVAL_NS)
+		return ;
+	remaining.tv_sec = 0;
+	remaining.tv_nsec = FRAME_INTERVAL_NS - elapsed_ns;
+	while (nanosleep(&remaining, &remaining) == -1)
+	{
+		if (errno != EINTR)
+		{
+			perror("nanosleep");
+			return ;
+		}
+	}
+}
 
 static void	ft_update_state(t_gs *game)
 {
@@ -36,8 +68,15 @@ static void	ft_update_state(t_gs *game)
 
 int	ft_update(t_gs *game)
 {
+	struct timespec	frame_start;
+
 	if (game->state == STATE_FINAL)
 		return (0);
+	if (clock_gettime(CLOCK_MONOTONIC, &frame_start) == -1)
+	{
+		perror("clock_gettime");
+		return (0);
+	}
 	ft_update_state(game);
 	ft_update_objs(game);
 	ft_update_exit(game);
@@ -51,5 +90,6 @@ int	ft_update(t_gs *game)
 	ft_scale_image_ca(&game->img.render_sm, &game->img.render);
 	mlx_put_image_to_window(game->mlx, game->window,
 		game->img.render.src, 0, 0);
+	ft_limit_fps(frame_start);
 	return (0);
 }

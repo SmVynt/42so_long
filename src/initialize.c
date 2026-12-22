@@ -104,6 +104,7 @@ void	ft_restart(t_gs *game)
 
 void	ft_initialize(t_gs *game, char **argv)
 {
+	game->enemies = NULL;
 	game->alloc.map = 0;
 	game->alloc.enemies = 0;
 	game->alloc.collects = 0;
