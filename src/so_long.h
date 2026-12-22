@@ -6,7 +6,7 @@
 /*   By: psmolin <psmolin@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/18 00:05:05 by psmolin           #+#    #+#             */
-/*   Updated: 2025/05/23 02:27:36 by psmolin          ###   ########.fr       */
+/*   Updated: 2026/12/22 16:39:23 by psmolin          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@
 # define TS 32
 # define SCALE 3
 # define FRAME_TIME 4
-# define ANIM_REF_FPS 60.0
+# define ANIM_REF_FPS 30.0
 # define MOVE_SPEED 0.2f
 # define GAME_LERP 0.45f
 
@@ -234,6 +234,7 @@ typedef struct s_gs
 	t_count		c;
 	t_alloc		alloc;
 	t_textures	textures;
+	double		dt;
 }	t_gs;
 
 void	ft_exit_error(char *str, t_gs *game);

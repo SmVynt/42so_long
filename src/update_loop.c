@@ -6,58 +6,14 @@
 /*   By: psmolin <psmolin@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/09 00:45:54 by psmolin           #+#    #+#             */
-/*   Updated: 2025/05/23 04:00:49 by psmolin          ###   ########.fr       */
+/*   Updated: 2026/12/22 16:39:43 by psmolin          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "so_long.h"
-#include <errno.h>
 #include <math.h>
-#include <time.h>
 
-#define FPS_CAP 60L
-#define FRAME_INTERVAL_NS (1000000000L / FPS_CAP)
-
-static void	ft_limit_fps(t_gs *game)
-{
-	static struct timespec	next_frame;
-	static int				initialized;
-	struct timespec			now;
-	struct timespec			delay;
-
-	if (clock_gettime(CLOCK_MONOTONIC, &now) == -1)
-		ft_exit_error("FPS limiter clock failed", game);
-	if (!initialized)
-	{
-		next_frame = now;
-		initialized = 1;
-		return ;
-	}
-	next_frame.tv_nsec += FRAME_INTERVAL_NS;
-	if (next_frame.tv_nsec >= 1000000000L)
-	{
-		next_frame.tv_sec++;
-		next_frame.tv_nsec -= 1000000000L;
-	}
-	if (now.tv_sec > next_frame.tv_sec || (now.tv_sec == next_frame.tv_sec
-			&& now.tv_nsec > next_frame.tv_nsec))
-	{
-		next_frame = now;
-		return ;
-	}
-	delay.tv_sec = next_frame.tv_sec - now.tv_sec;
-	delay.tv_nsec = next_frame.tv_nsec - now.tv_nsec;
-	if (delay.tv_nsec < 0)
-	{
-		delay.tv_sec--;
-		delay.tv_nsec += 1000000000L;
-	}
-	while (nanosleep(&delay, &delay) == -1)
-	{
-		if (errno != EINTR)
-			ft_exit_error("FPS limiter sleep failed", game);
-	}
-}
+#define dt_limit 0.03333
 
 static double	ft_clamp_dt(t_gs *game)
 {
@@ -103,8 +59,11 @@ void	ft_update(void *param)
 	game = (t_gs *)param;
 	if (game->state == STATE_FINAL)
 		return ;
-	ft_limit_fps(game);
 	dt = ft_clamp_dt(game);
+	game->dt += dt;
+	if (game->dt < dt_limit)
+		return ;
+	dt = game->dt;
 	ft_update_state(game, dt);
 	ft_update_objs(game, dt);
 	ft_update_exit(game, dt);
@@ -118,4 +77,5 @@ void	ft_update(void *param)
 	ft_scale_image_ca(&game->img.render_sm, &game->img.render);
 	n = (size_t)game->img.render.w * (size_t)game->img.render.h * 4;
 	ft_memcpy(game->screen->pixels, game->img.render.src->pixels, n);
+	game->dt = 0.0;
 }

@@ -6,7 +6,7 @@
 /*   By: psmolin <psmolin@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 23:30:07 by psmolin           #+#    #+#             */
-/*   Updated: 2025/05/26 23:08:57 by psmolin          ###   ########.fr       */
+/*   Updated: 2026/12/22 16:22:30 by psmolin          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,6 +86,7 @@ void	ft_restart(t_gs *game)
 	game->steps = 0;
 	game->collected = 0;
 	game->exit.active = 0;
+	game->dt = 0.0;
 	ft_clean_texture(&game->img.fg);
 	ft_update_count(game);
 	i = -1;
@@ -118,4 +119,5 @@ void	ft_initialize(t_gs *game, char **argv)
 	game->steps = 0;
 	game->collected = 0;
 	game->exit.active = 0;
+	game->dt = 0.0;
 }
